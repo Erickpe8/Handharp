@@ -1,9 +1,18 @@
+export type DebugStringRow = {
+  id: number
+  finger: string
+  length: number
+  note: string
+  frequency: number
+  sounding: boolean
+  frozen: boolean
+}
+
 export type DebugSnapshot = {
   fps: number
   hands: number
-  leftPinch: boolean
-  rightPinch: boolean
-  handDistance: number | null
+  latencyMs: number
+  strings: readonly DebugStringRow[]
 }
 
 export type DebugPanel = {
@@ -29,18 +38,17 @@ export function createDebugPanel(root: ParentNode): DebugPanel {
         return
       }
 
+      const rows = snapshot.strings.map(
+        (item) =>
+          `#${item.id} ${item.finger} len:${item.length.toFixed(3)} ${item.note} ${item.frequency.toFixed(1)}Hz ${item.sounding ? 'sonando' : 'quieta'} ${item.frozen ? 'fija' : 'libre'}`,
+      )
+
       panel.textContent = [
         `FPS: ${snapshot.fps.toFixed(0)}`,
         `Hands: ${snapshot.hands}`,
-        `Pinch L/R: ${flag(snapshot.leftPinch)} / ${flag(snapshot.rightPinch)}`,
-        `Hand distance: ${
-          snapshot.handDistance === null ? '—' : snapshot.handDistance.toFixed(3)
-        }`,
+        `Latency: ${snapshot.latencyMs.toFixed(1)} ms`,
+        ...(rows.length > 0 ? rows : ['No strings']),
       ].join('\n')
     },
   }
-}
-
-function flag(value: boolean): string {
-  return value ? 'on' : 'off'
 }
