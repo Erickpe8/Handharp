@@ -1,9 +1,10 @@
-/** Audio synth and distance-to-note mapping. Playback arrives in v0.2.0. */
-export type ScaleName = 'a-minor-pentatonic'
-
-export type AudioEngine = {
-  start: () => Promise<void>
-  setVolume: (value: number) => void
-  play: (frequencyHz: number) => void
-  stopAll: () => void
-}
+export { createAudioEngine, type AudioEngine } from './engine'
+export { noteFromLength, quantizeToScale, lengthToPitchPosition } from './mapping'
+export {
+  DEFAULT_SCALE,
+  frequencyToNoteName,
+  midiToFrequency,
+  midiToName,
+  type Scale,
+  type ScaleNote,
+} from './scales'
