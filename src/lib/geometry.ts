@@ -25,3 +25,45 @@ export function clamp(value: number, min: number, max: number): number {
 export function mirrorX(x: number): number {
   return 1 - x
 }
+
+export function subtract(a: Point2, b: Point2): Point2 {
+  return { x: a.x - b.x, y: a.y - b.y }
+}
+
+export function cross(a: Point2, b: Point2): number {
+  return a.x * b.y - a.y * b.x
+}
+
+export function sideOfLine(start: Point2, end: Point2, point: Point2): number {
+  return cross(subtract(end, start), subtract(point, start))
+}
+
+export function segmentIntersection(
+  a0: Point2,
+  a1: Point2,
+  b0: Point2,
+  b1: Point2,
+): { point: Point2; alongA: number; alongB: number } | null {
+  const r = subtract(a1, a0)
+  const s = subtract(b1, b0)
+  const denom = cross(r, s)
+  if (Math.abs(denom) < 1e-10) {
+    return null
+  }
+
+  const delta = subtract(b0, a0)
+  const alongA = cross(delta, s) / denom
+  const alongB = cross(delta, r) / denom
+  if (alongA < 0 || alongA > 1 || alongB < 0 || alongB > 1) {
+    return null
+  }
+
+  return {
+    point: {
+      x: a0.x + r.x * alongA,
+      y: a0.y + r.y * alongA,
+    },
+    alongA,
+    alongB,
+  }
+}

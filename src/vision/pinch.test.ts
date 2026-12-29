@@ -17,6 +17,7 @@ function makeHand(pinchClosed: boolean): HandLandmark[] {
   landmarks[HAND_LANDMARK.INDEX_FINGER_TIP] = pinchClosed
     ? { x: 0.51, y: 0.35, z: 0 }
     : { x: 0.58, y: 0.35, z: 0 }
+  landmarks[HAND_LANDMARK.MIDDLE_FINGER_TIP] = { x: 0.7, y: 0.35, z: 0 }
   return landmarks
 }
 
@@ -59,7 +60,7 @@ describe('PinchDetector', () => {
 
     detector.update([closed])
     detector.update([closed])
-    const afterSpike = detector.update([open])[0]
+    const afterSpike = detector.update([open]).find((pinch) => pinch.finger === 'index')
     expect(afterSpike?.active).toBe(true)
   })
 })

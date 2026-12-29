@@ -1,12 +1,23 @@
 import { distance, midpoint } from '../lib/geometry'
 import { smoothValue } from '../lib/smoothing'
 import { HAND_LANDMARK } from './landmarks'
-import type { HandLandmark, PinchState, TrackedHand } from './types'
+import type { HandLandmark, PinchFinger, PinchState, TrackedHand } from './types'
 
 export const PINCH_CLOSE_RATIO = 0.38
 export const PINCH_OPEN_RATIO = 0.52
 const PINCH_SMOOTHING = 0.45
 const MIN_HAND_SCALE = 0.0001
+
+export const PINCH_FINGERS: ReadonlyArray<{
+  finger: PinchFinger
+  tip: number
+  stringId: 1 | 2 | 3 | 4
+}> = [
+  { finger: 'index', tip: HAND_LANDMARK.INDEX_FINGER_TIP, stringId: 1 },
+  { finger: 'middle', tip: HAND_LANDMARK.MIDDLE_FINGER_TIP, stringId: 2 },
+  { finger: 'ring', tip: HAND_LANDMARK.RING_FINGER_TIP, stringId: 3 },
+  { finger: 'pinky', tip: HAND_LANDMARK.PINKY_TIP, stringId: 4 },
+]
 
 export function handScale(landmarks: readonly HandLandmark[]): number {
   const wrist = landmarks[HAND_LANDMARK.WRIST]
@@ -17,23 +28,29 @@ export function handScale(landmarks: readonly HandLandmark[]): number {
   return distance(wrist, middleMcp)
 }
 
-export function pinchRatio(landmarks: readonly HandLandmark[]): number {
+export function pinchRatio(
+  landmarks: readonly HandLandmark[],
+  fingerTip: number = HAND_LANDMARK.INDEX_FINGER_TIP,
+): number {
   const thumb = landmarks[HAND_LANDMARK.THUMB_TIP]
-  const index = landmarks[HAND_LANDMARK.INDEX_FINGER_TIP]
+  const finger = landmarks[fingerTip]
   const scale = handScale(landmarks)
-  if (!thumb || !index || scale < MIN_HAND_SCALE) {
+  if (!thumb || !finger || scale < MIN_HAND_SCALE) {
     return Number.POSITIVE_INFINITY
   }
-  return distance(thumb, index) / scale
+  return distance(thumb, finger) / scale
 }
 
-export function pinchPoint(landmarks: readonly HandLandmark[]) {
+export function pinchPoint(
+  landmarks: readonly HandLandmark[],
+  fingerTip: number = HAND_LANDMARK.INDEX_FINGER_TIP,
+) {
   const thumb = landmarks[HAND_LANDMARK.THUMB_TIP]
-  const index = landmarks[HAND_LANDMARK.INDEX_FINGER_TIP]
-  if (!thumb || !index) {
+  const finger = landmarks[fingerTip]
+  if (!thumb || !finger) {
     return { x: 0, y: 0 }
   }
-  return midpoint(thumb, index)
+  return midpoint(thumb, finger)
 }
 
 export function nextPinchActive(
@@ -54,25 +71,30 @@ export class PinchDetector {
 
   update(hands: readonly TrackedHand[]): PinchState[] {
     const seen = new Set<string>()
-    const states = hands.map((hand) => {
-      const key = hand.handedness
-      seen.add(key)
-      const rawRatio = pinchRatio(hand.landmarks)
-      const previousRatio = this.ratios.get(key)
-      const ratio =
-        previousRatio === undefined
-          ? rawRatio
-          : smoothValue(previousRatio, rawRatio, PINCH_SMOOTHING)
-      const active = nextPinchActive(this.active.get(key) ?? false, ratio)
-      this.ratios.set(key, ratio)
-      this.active.set(key, active)
-      return {
-        handedness: hand.handedness,
-        active,
-        ratio,
-        point: pinchPoint(hand.landmarks),
+    const states: PinchState[] = []
+
+    for (const hand of hands) {
+      for (const pinchFinger of PINCH_FINGERS) {
+        const key = `${hand.handedness}:${pinchFinger.finger}`
+        seen.add(key)
+        const rawRatio = pinchRatio(hand.landmarks, pinchFinger.tip)
+        const previousRatio = this.ratios.get(key)
+        const ratio =
+          previousRatio === undefined
+            ? rawRatio
+            : smoothValue(previousRatio, rawRatio, PINCH_SMOOTHING)
+        const active = nextPinchActive(this.active.get(key) ?? false, ratio)
+        this.ratios.set(key, ratio)
+        this.active.set(key, active)
+        states.push({
+          handedness: hand.handedness,
+          finger: pinchFinger.finger,
+          active,
+          ratio,
+          point: pinchPoint(hand.landmarks, pinchFinger.tip),
+        })
       }
-    })
+    }
 
     for (const key of this.ratios.keys()) {
       if (!seen.has(key)) {
