@@ -1,0 +1,20 @@
+export type Point2 = {
+  x: number
+  y: number
+}
+
+export function distance(a: Point2, b: Point2): number {
+  return Math.hypot(a.x - b.x, a.y - b.y)
+}
+
+export function lerp(start: number, end: number, t: number): number {
+  return start + (end - start) * t
+}
+
+export function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
+}
+
+export function mirrorX(x: number): number {
+  return 1 - x
+}
