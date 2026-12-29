@@ -1,4 +1,5 @@
 export { startCamera, cameraErrorMessage } from './camera'
 export { createHandTracker, toTrackedHands } from './handTracker'
+export { PinchDetector } from './pinch'
 export { HandSmoother } from './smoothHands'
-export type { TrackedHand } from './types'
+export type { PinchState, TrackedHand } from './types'

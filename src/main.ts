@@ -1,12 +1,14 @@
 import './style.css'
 import type { HandLandmarker } from '@mediapipe/tasks-vision'
+import { createStringFromPinches, type HarpString } from './instrument/string'
 import { drawScene } from './render/drawScene'
 import { createDebugPanel } from './ui/debugPanel'
 import { getStartPanel, hidePanel, setStatus } from './ui/startPanel'
 import { cameraErrorMessage, startCamera } from './vision/camera'
 import { createHandTracker, toTrackedHands } from './vision/handTracker'
+import { PinchDetector } from './vision/pinch'
 import { HandSmoother } from './vision/smoothHands'
-import type { TrackedHand } from './vision/types'
+import type { PinchState, TrackedHand } from './vision/types'
 
 const MIRRORED = true
 
@@ -21,8 +23,11 @@ let lastVideoTime = -1
 let lastFrameTime = performance.now()
 let fps = 0
 let hands: TrackedHand[] = []
+let pinches: PinchState[] = []
+let harpString: HarpString | null = null
 
 const smoother = new HandSmoother()
+const pinchDetector = new PinchDetector()
 
 panel.button.addEventListener('click', () => {
   void startExperience()
@@ -61,13 +66,18 @@ function loop(now: number): void {
         lastVideoTime = video.currentTime
         const result = tracker.detectForVideo(video, now)
         hands = smoother.apply(toTrackedHands(result))
+        pinches = pinchDetector.update(hands)
+        harpString = createStringFromPinches(pinches)
       }
     }
 
-    drawScene(ctx, { video, hands, mirrored: MIRRORED })
+    drawScene(ctx, { video, hands, harpString, mirrored: MIRRORED })
     debugPanel.render({
       fps,
       hands: hands.length,
+      leftPinch: pinches.some((pinch) => pinch.handedness === 'Left' && pinch.active),
+      rightPinch: pinches.some((pinch) => pinch.handedness === 'Right' && pinch.active),
+      handDistance: harpString?.length ?? handDistance(hands),
     })
   } catch (error) {
     console.error(error)
@@ -83,6 +93,18 @@ function updateFps(now: number): void {
     const instant = 1000 / delta
     fps = fps === 0 ? instant : fps * 0.9 + instant * 0.1
   }
+}
+
+function handDistance(currentHands: readonly TrackedHand[]): number | null {
+  if (currentHands.length < 2) {
+    return null
+  }
+  const first = currentHands[0]?.landmarks[0]
+  const second = currentHands[1]?.landmarks[0]
+  if (!first || !second) {
+    return null
+  }
+  return Math.hypot(first.x - second.x, first.y - second.y)
 }
 
 function resizeCanvas(): void {

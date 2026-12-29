@@ -1,9 +1,12 @@
+import type { HarpString } from '../instrument/string'
 import type { TrackedHand } from '../vision/types'
 import { drawHands } from './drawHands'
+import { drawString } from './drawString'
 
 type DrawSceneOptions = {
   video: HTMLVideoElement
   hands: readonly TrackedHand[]
+  harpString: HarpString | null
   mirrored: boolean
 }
 
@@ -19,6 +22,10 @@ export function drawScene(
   }
 
   drawHands(ctx, options.hands, { mirrored: options.mirrored })
+
+  if (options.harpString) {
+    drawString(ctx, options.harpString, options.mirrored)
+  }
 }
 
 function drawMirroredVideo(

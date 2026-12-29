@@ -1,2 +1,1 @@
-/** String creation, stretching, and pluck state. */
-export {}
+export { createStringFromPinches, type HarpString } from './string'
