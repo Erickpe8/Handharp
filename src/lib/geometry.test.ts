@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { clamp, distance, lerp, mirrorX } from './geometry'
+import { clamp, distance, lerp, midpoint, mirrorX } from './geometry'
 
 describe('distance', () => {
   it('returns the euclidean distance between two points', () => {
     expect(distance({ x: 0, y: 0 }, { x: 3, y: 4 })).toBe(5)
+  })
+})
+
+describe('midpoint', () => {
+  it('returns the center of two points', () => {
+    expect(midpoint({ x: 0, y: 2 }, { x: 4, y: 6 })).toEqual({ x: 2, y: 4 })
   })
 })
 

@@ -7,6 +7,13 @@ export function distance(a: Point2, b: Point2): number {
   return Math.hypot(a.x - b.x, a.y - b.y)
 }
 
+export function midpoint(a: Point2, b: Point2): Point2 {
+  return {
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2,
+  }
+}
+
 export function lerp(start: number, end: number, t: number): number {
   return start + (end - start) * t
 }

@@ -4,12 +4,41 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Handharp es un arpa virtual que se toca en el aire con las manos frente a la cámara."
+    />
     <title>Handharp</title>
   </head>
   <body>
     <div id="app">
-      <h1>Handharp</h1>
-      <p>Arpa virtual que se toca en el aire con las manos frente a la cámara.</p>
+      <header class="topbar">
+        <p class="brand">Handharp</p>
+        <p class="privacy">
+          El video de la cámara se procesa solo en tu navegador y nunca sale del equipo.
+        </p>
+      </header>
+
+      <main class="stage-wrap">
+        <video id="camera" class="camera" playsinline muted></video>
+        <canvas id="stage" class="stage" aria-label="Escenario de Handharp"></canvas>
+        <pre id="debug-panel" class="debug-panel is-hidden" aria-live="polite"></pre>
+
+        <section id="start-panel" class="panel">
+          <h1>Handharp</h1>
+          <p>Arpa virtual que se toca en el aire con las manos frente a la cámara.</p>
+          <p class="privacy-note">
+            El video se procesa solo en tu navegador y nunca sale del equipo.
+          </p>
+          <button id="start-button" type="button">Empezar</button>
+          <p id="status" class="status" role="status"></p>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <a href="https://github.com/Erickpe8/Handharp" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/sponsors/Erickpe8" rel="noreferrer">Sponsors</a>
+      </footer>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

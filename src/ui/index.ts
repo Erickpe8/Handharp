@@ -1,2 +1,2 @@
-/** Start screen, debug panel, and later settings. */
-export {}
+export { createDebugPanel } from './debugPanel'
+export { getStartPanel, hidePanel, setStatus } from './startPanel'
