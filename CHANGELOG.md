@@ -7,6 +7,16 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Added
+
+- Up to four colored strings from matching thumb-and-finger pinches
+- Note mapping from string length, A minor pentatonic, and note labels
+- Pluck detection, strum ordering, chords, freeze, volume, and mute
+- Harp-like polyphonic synth with reverb and a limiter
+- String vibration, glow, and a capped particle burst on pluck
+
 ## [0.1.0] - 2026-12-29
 
 ### Added
