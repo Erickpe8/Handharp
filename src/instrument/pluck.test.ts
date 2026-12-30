@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PluckGate, schedulePlucks, type PluckEvent } from './pluck'
 
-function event(
-  fingerId: string,
-  stringId: 1 | 2 | 3 | 4,
-  alongPath: number,
-): PluckEvent {
+function event(fingerId: string, stringId: number, alongPath: number): PluckEvent {
   return {
     stringId,
     fingerId,

@@ -1,7 +1,7 @@
 import { detectSegmentCrossing } from '../lib/crossing'
 import type { Point2 } from '../lib/geometry'
 import { HAND_LANDMARK } from '../vision/landmarks'
-import type { FingerName, Handedness, PinchState, TrackedHand } from '../vision/types'
+import type { FingerName, Handedness, TrackedHand } from '../vision/types'
 import type { HarpString, StringId } from './string'
 
 export type FingerTip = {
@@ -52,21 +52,6 @@ export function collectFingerTips(hands: readonly TrackedHand[]): FingerTip[] {
   return tips
 }
 
-export function isFingerPinching(
-  tip: FingerTip,
-  pinches: readonly PinchState[],
-): boolean {
-  if (tip.finger === 'thumb') {
-    return pinches.some((pinch) => pinch.handedness === tip.handedness && pinch.active)
-  }
-  return pinches.some(
-    (pinch) =>
-      pinch.handedness === tip.handedness &&
-      pinch.finger === tip.finger &&
-      pinch.active,
-  )
-}
-
 export class PluckGate {
   private readonly lastPluck = new Map<string, number>()
 
@@ -84,7 +69,6 @@ export function detectPlucks(
   strings: readonly HarpString[],
   tips: readonly FingerTip[],
   previousTips: ReadonlyMap<string, Point2>,
-  pinches: readonly PinchState[],
   gate: PluckGate,
   now: number,
   dtSeconds: number,
@@ -92,15 +76,15 @@ export function detectPlucks(
   const events: PluckEvent[] = []
 
   for (const tip of tips) {
-    if (isFingerPinching(tip, pinches)) {
-      continue
-    }
     const previous = previousTips.get(tip.id)
     if (!previous) {
       continue
     }
 
     for (const harpString of strings) {
+      if (!harpString.frozen) {
+        continue
+      }
       const hit = detectSegmentCrossing(
         previous,
         tip.point,

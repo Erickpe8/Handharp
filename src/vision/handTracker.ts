@@ -3,6 +3,7 @@ import {
   HandLandmarker,
   type HandLandmarkerResult,
 } from '@mediapipe/tasks-vision'
+import { correctHandedness } from './handIdentity'
 import type { Handedness, TrackedHand } from './types'
 
 const WASM_ROOT = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm'
@@ -40,7 +41,7 @@ export async function createHandTracker(): Promise<HandLandmarker> {
 
 export function toTrackedHands(result: HandLandmarkerResult): TrackedHand[] {
   return result.landmarks.map((landmarks, index) => ({
-    handedness: readHandedness(result, index),
+    handedness: correctHandedness(readHandedness(result, index), false),
     landmarks: landmarks.map((landmark) => ({
       x: landmark.x,
       y: landmark.y,

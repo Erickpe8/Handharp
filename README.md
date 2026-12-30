@@ -7,20 +7,16 @@ Arpa virtual que se toca en el aire con las manos frente a la cámara.
 ## Cómo se toca
 
 1. Pulsa **Empezar** y permite la cámara.
-2. Pellizca con el pulgar y otro dedo en ambas manos:
-   - pulgar + índice: cuerda 1
-   - pulgar + medio: cuerda 2
-   - pulgar + anular: cuerda 3
-   - pulgar + meñique: cuerda 4
-3. La longitud de cada cuerda elige la nota: más larga es más grave y más corta es más aguda.
-4. Cruza la cuerda con un dedo que no esté pellizcando para hacerla sonar.
-5. Pulsa **Espacio** o **Fijar cuerdas** para dejar las cuerdas en el aire. Otra vez las borra.
+2. Junta el pulgar con otro dedo y ábrelos para crear una cuerda. Si las dos manos pellizcan con el mismo dedo, la cuerda va de un pellizco al otro.
+3. Quédate quieto 1,5 s para fijar la cuerda. La longitud elige la nota: más larga es más grave.
+4. Toca una cuerda fija con el pulgar o cualquier dedo para hacerla sonar.
+5. Mantén la palma abierta 1,5 s para borrarlas todas.
 
 ## Controles
 
 - **Empezar:** activa cámara y audio
-- **Espacio** o **Fijar cuerdas:** congela o borra las cuerdas
-- **Volumen** y **Silencio**
+- **M:** silencio
+- **Flechas arriba y abajo:** volumen
 - **D:** panel de depuración
 
 ## Cómo correrlo en local
@@ -49,6 +45,7 @@ El video de la cámara se procesa solo en el navegador y nunca sale del equipo.
 - Vite
 - `@mediapipe/tasks-vision` (HandLandmarker)
 - Canvas 2D
+- Tailwind CSS y Flowbite
 - Tone.js
 - Vitest, ESLint y Prettier
 - GitHub Pages
@@ -83,4 +80,4 @@ MIT. El instrumento base es gratis para siempre.
 
 ## English
 
-Handharp is a browser harp played in the air. Pinch with both hands to create strings, then pluck them by crossing with a free finger. Camera video stays on the device. Run `npm install` and `npm run dev`, then open `/Handharp/`.
+Handharp is a browser harp played in the air. Join the thumb with another finger and open them to create a string, then pluck it by touching it. Camera video stays on the device. Run `npm install` and `npm run dev`, then open `/Handharp/`.

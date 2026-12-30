@@ -3,7 +3,9 @@ import * as Tone from 'tone'
 export type AudioEngine = {
   start: () => Promise<void>
   playNote: (frequencyHz: number, velocity: number, delaySeconds?: number) => void
+  playConfirm: () => void
   setVolume: (value: number) => void
+  getVolume: () => number
   mute: (muted: boolean) => void
   isMuted: () => boolean
   estimateLatencyMs: () => number
@@ -67,9 +69,24 @@ export function createAudioEngine(): AudioEngine {
       const time = Tone.now() + Math.max(delaySeconds, 0)
       voice.triggerAttack(frequencyHz, time)
     },
+    playConfirm() {
+      if (!started || muted) {
+        return
+      }
+      const voice = voices[nextVoice]
+      nextVoice = (nextVoice + 1) % voices.length
+      if (!voice) {
+        return
+      }
+      voice.volume.value = Tone.gainToDb(0.18)
+      voice.triggerAttack(880, Tone.now())
+    },
     setVolume(value) {
       volume = Math.min(1, Math.max(0, value))
       applyVolume()
+    },
+    getVolume() {
+      return volume
     },
     mute(nextMuted) {
       muted = nextMuted

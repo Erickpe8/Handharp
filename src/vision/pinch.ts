@@ -1,11 +1,11 @@
-import { distance, midpoint } from '../lib/geometry'
-import { smoothValue } from '../lib/smoothing'
+import { midpoint } from '../lib/geometry'
+import { imageDistance, SQUARE_FRAME, type Size } from '../lib/viewMap'
 import { HAND_LANDMARK } from './landmarks'
 import type { HandLandmark, PinchFinger, PinchState, TrackedHand } from './types'
 
-export const PINCH_CLOSE_RATIO = 0.38
-export const PINCH_OPEN_RATIO = 0.52
-const PINCH_SMOOTHING = 0.45
+export const PINCH_CLOSE_RATIO = 0.42
+export const PINCH_OPEN_RATIO = 0.6
+export const PINCH_CONFIRM_FRAMES = 2
 const MIN_HAND_SCALE = 0.0001
 
 export const PINCH_FINGERS: ReadonlyArray<{
@@ -19,26 +19,50 @@ export const PINCH_FINGERS: ReadonlyArray<{
   { finger: 'pinky', tip: HAND_LANDMARK.PINKY_TIP, stringId: 4 },
 ]
 
-export function handScale(landmarks: readonly HandLandmark[]): number {
+export type PinchFingerDebug = {
+  finger: PinchFinger
+  ratio: number
+}
+
+export type PinchHandDebug = {
+  handedness: TrackedHand['handedness']
+  closeRatio: number
+  openRatio: number
+  pinching: boolean
+  finger: PinchFinger | null
+  ratios: PinchFingerDebug[]
+}
+
+type FingerTrack = {
+  active: boolean
+  closeCount: number
+  openCount: number
+}
+
+export function handScale(
+  landmarks: readonly HandLandmark[],
+  frame: Size = SQUARE_FRAME,
+): number {
   const wrist = landmarks[HAND_LANDMARK.WRIST]
   const middleMcp = landmarks[HAND_LANDMARK.MIDDLE_FINGER_MCP]
   if (!wrist || !middleMcp) {
     return 0
   }
-  return distance(wrist, middleMcp)
+  return imageDistance(wrist, middleMcp, frame)
 }
 
 export function pinchRatio(
   landmarks: readonly HandLandmark[],
   fingerTip: number = HAND_LANDMARK.INDEX_FINGER_TIP,
+  frame: Size = SQUARE_FRAME,
 ): number {
   const thumb = landmarks[HAND_LANDMARK.THUMB_TIP]
   const finger = landmarks[fingerTip]
-  const scale = handScale(landmarks)
+  const scale = handScale(landmarks, frame)
   if (!thumb || !finger || scale < MIN_HAND_SCALE) {
     return Number.POSITIVE_INFINITY
   }
-  return distance(thumb, finger) / scale
+  return imageDistance(thumb, finger, frame) / scale
 }
 
 export function pinchPoint(
@@ -65,44 +89,105 @@ export function nextPinchActive(
   return ratio < closeRatio
 }
 
-export class PinchDetector {
-  private readonly ratios = new Map<string, number>()
-  private readonly active = new Map<string, boolean>()
+export function closestPinchFinger(
+  landmarks: readonly HandLandmark[],
+  frame: Size = SQUARE_FRAME,
+): { finger: PinchFinger; tip: number; ratio: number } | null {
+  let winner: { finger: PinchFinger; tip: number; ratio: number } | null = null
+  for (const pinchFinger of PINCH_FINGERS) {
+    const ratio = pinchRatio(landmarks, pinchFinger.tip, frame)
+    if (!winner || ratio < winner.ratio) {
+      winner = { finger: pinchFinger.finger, tip: pinchFinger.tip, ratio }
+    }
+  }
+  return winner
+}
 
-  update(hands: readonly TrackedHand[]): PinchState[] {
+export class PinchDetector {
+  private readonly tracks = new Map<string, FingerTrack>()
+  private debugHands: PinchHandDebug[] = []
+
+  update(hands: readonly TrackedHand[], frame: Size = SQUARE_FRAME): PinchState[] {
     const seen = new Set<string>()
     const states: PinchState[] = []
+    this.debugHands = []
 
     for (const hand of hands) {
+      const closest = closestPinchFinger(hand.landmarks, frame)
+      const ratios: PinchFingerDebug[] = []
+      let pinching = false
+      let activeFinger: PinchFinger | null = null
+
       for (const pinchFinger of PINCH_FINGERS) {
         const key = `${hand.handedness}:${pinchFinger.finger}`
         seen.add(key)
-        const rawRatio = pinchRatio(hand.landmarks, pinchFinger.tip)
-        const previousRatio = this.ratios.get(key)
-        const ratio =
-          previousRatio === undefined
-            ? rawRatio
-            : smoothValue(previousRatio, rawRatio, PINCH_SMOOTHING)
-        const active = nextPinchActive(this.active.get(key) ?? false, ratio)
-        this.ratios.set(key, ratio)
-        this.active.set(key, active)
+        const ratio = pinchRatio(hand.landmarks, pinchFinger.tip, frame)
+        ratios.push({ finger: pinchFinger.finger, ratio })
+        const track = this.tracks.get(key) ?? {
+          active: false,
+          closeCount: 0,
+          openCount: 0,
+        }
+        const isCandidate = closest?.finger === pinchFinger.finger
+        const wantsClose = isCandidate && nextPinchActive(false, ratio)
+        const wantsOpen = !isCandidate || !nextPinchActive(true, ratio)
+
+        if (track.active) {
+          if (wantsOpen) {
+            track.openCount += 1
+            track.closeCount = 0
+            if (track.openCount >= PINCH_CONFIRM_FRAMES) {
+              track.active = false
+              track.openCount = 0
+            }
+          } else {
+            track.openCount = 0
+          }
+        } else if (wantsClose) {
+          track.closeCount += 1
+          track.openCount = 0
+          if (track.closeCount >= PINCH_CONFIRM_FRAMES) {
+            track.active = true
+            track.closeCount = 0
+          }
+        } else {
+          track.closeCount = 0
+        }
+
+        this.tracks.set(key, track)
+        if (track.active) {
+          pinching = true
+          activeFinger = pinchFinger.finger
+        }
         states.push({
           handedness: hand.handedness,
           finger: pinchFinger.finger,
-          active,
+          active: track.active,
           ratio,
           point: pinchPoint(hand.landmarks, pinchFinger.tip),
         })
       }
+
+      this.debugHands.push({
+        handedness: hand.handedness,
+        closeRatio: PINCH_CLOSE_RATIO,
+        openRatio: PINCH_OPEN_RATIO,
+        pinching,
+        finger: activeFinger,
+        ratios,
+      })
     }
 
-    for (const key of this.ratios.keys()) {
+    for (const key of this.tracks.keys()) {
       if (!seen.has(key)) {
-        this.ratios.delete(key)
-        this.active.delete(key)
+        this.tracks.delete(key)
       }
     }
 
     return states
+  }
+
+  getDebug(): readonly PinchHandDebug[] {
+    return this.debugHands
   }
 }
