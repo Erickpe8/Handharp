@@ -7,6 +7,21 @@ export function distance(a: Point2, b: Point2): number {
   return Math.hypot(a.x - b.x, a.y - b.y)
 }
 
+export function distanceToSegment(point: Point2, start: Point2, end: Point2): number {
+  const dx = end.x - start.x
+  const dy = end.y - start.y
+  const lengthSq = dx * dx + dy * dy
+  if (lengthSq < 1e-12) {
+    return distance(point, start)
+  }
+  const t = clamp(
+    ((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSq,
+    0,
+    1,
+  )
+  return distance(point, { x: start.x + dx * t, y: start.y + dy * t })
+}
+
 export function midpoint(a: Point2, b: Point2): Point2 {
   return {
     x: (a.x + b.x) / 2,

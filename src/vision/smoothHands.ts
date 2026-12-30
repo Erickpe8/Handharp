@@ -1,7 +1,7 @@
 import { smoothPoints } from '../lib/smoothing'
 import type { HandLandmark, TrackedHand } from './types'
 
-const DEFAULT_ALPHA = 0.55
+const DEFAULT_ALPHA = 0.72
 
 export class HandSmoother {
   private readonly previous = new Map<string, HandLandmark[]>()

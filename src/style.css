@@ -1,74 +1,53 @@
-:root {
-  --bg: #100e0b;
-  --text: #f4efe6;
-  --muted: #cbbfae;
-  --accent: #e8c27a;
-  --accent-strong: #f0d59a;
-  --danger: #f0a3a3;
-  --sans: 'Segoe UI', system-ui, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-  color-scheme: dark;
+@import 'tailwindcss';
+@import 'flowbite/src/themes/default';
+@plugin 'flowbite/plugin';
+@source '../node_modules/flowbite';
+
+@theme {
+  --color-string-gold: #f0d59a;
+  --color-string-teal: #8fd3c8;
+  --color-string-rose: #f0a3c2;
+  --color-string-blue: #9bb7f0;
+  --color-string-lime: #d7f0a3;
+  --color-string-peach: #f0c59b;
 }
 
-* {
-  box-sizing: border-box;
+html.dark {
+  color-scheme: dark;
+  --color-brand-softer: rgb(240 213 154 / 0.16);
+  --color-brand-soft: rgb(240 213 154 / 0.28);
+  --color-brand: #e8c27a;
+  --color-brand-medium: #c4a46a;
+  --color-brand-strong: #f0d59a;
+  --color-fg-brand-subtle: #f0d59a;
+  --color-fg-brand: #f0d59a;
+  --color-fg-brand-strong: #f4efe6;
+  --color-neutral-primary: #100e0b;
+  --color-neutral-primary-soft: #161310;
+  --color-neutral-secondary: #100e0b;
+  --color-body: #cbbfae;
+  --color-heading: #f4efe6;
 }
 
 html,
-body {
-  margin: 0;
-  min-height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-}
-
+body,
 #app {
-  min-height: 100vh;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-}
-
-.topbar,
-.footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: center;
-  padding: 0.9rem 1.2rem;
-}
-
-.brand {
   margin: 0;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.privacy,
-.status,
-.footer,
-.privacy-note {
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-.privacy {
-  margin: 0;
-  max-width: 42rem;
-  text-align: right;
-}
-
-.stage-wrap {
-  position: relative;
+  width: 100vw;
+  height: 100dvh;
   overflow: hidden;
-  background: #090807;
 }
 
-.camera {
+.stage-wrap,
+.camera,
+.stage {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.camera {
   object-fit: cover;
   opacity: 0;
   pointer-events: none;
@@ -76,131 +55,4 @@ body {
 
 .stage {
   display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.panel {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  gap: 0.8rem;
-  padding: 1.5rem;
-  text-align: center;
-  background: linear-gradient(180deg, rgba(8, 7, 6, 0.35), rgba(8, 7, 6, 0.72));
-}
-
-.panel.is-hidden,
-.debug-panel.is-hidden,
-.play-controls.is-hidden {
-  display: none;
-}
-
-.play-controls {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  display: flex;
-  gap: 0.7rem;
-  align-items: center;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid rgba(232, 194, 122, 0.35);
-  border-radius: 14px;
-  background: rgba(16, 14, 11, 0.82);
-}
-
-.play-controls button,
-.volume-label {
-  color: var(--text);
-  font: inherit;
-}
-
-.play-controls button {
-  border: 0;
-  border-radius: 999px;
-  padding: 0.45rem 0.8rem;
-  background: var(--accent);
-  color: #1a140c;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.volume-label {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-  font-size: 0.9rem;
-}
-
-.panel h1,
-.panel p {
-  margin: 0;
-}
-
-.panel h1 {
-  font-size: clamp(1.8rem, 4vw, 3rem);
-}
-
-.panel p {
-  max-width: 34rem;
-  color: var(--muted);
-}
-
-#start-button {
-  justify-self: center;
-  margin-top: 0.4rem;
-  border: 0;
-  border-radius: 999px;
-  padding: 0.85rem 1.6rem;
-  background: var(--accent);
-  color: #1a140c;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-#start-button:hover,
-#start-button:focus-visible {
-  background: var(--accent-strong);
-}
-
-#start-button:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-
-.status.is-error {
-  color: var(--danger);
-}
-
-.debug-panel {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  margin: 0;
-  padding: 0.8rem 1rem;
-  border: 1px solid rgba(232, 194, 122, 0.35);
-  border-radius: 12px;
-  background: rgba(16, 14, 11, 0.82);
-  color: var(--text);
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  white-space: pre;
-}
-
-.footer a {
-  color: var(--accent);
-}
-
-@media (max-width: 720px) {
-  .topbar,
-  .footer {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .privacy {
-    text-align: left;
-  }
 }
